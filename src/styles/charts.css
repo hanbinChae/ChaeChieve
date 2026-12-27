@@ -349,25 +349,131 @@
   position: fixed; left: 0; top: 0; z-index: 99; pointer-events: none;
   opacity: 0; transform: translateY(4px);
   min-width: 150px; padding: 11px 15px 12px;
-  background: linear-gradient(180deg, #3a2416 0%, #24150b 100%); color: #fffaf0;
-  border: 1px solid #c9a25a; border-radius: 4px;
-  box-shadow: 0 10px 26px rgba(20,12,8,.38), inset 0 1px 0 rgba(240,215,185,.18);
+  background: #fffaf0; color: #2c2416;
+  border: 1px solid #d4a346; border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(44, 36, 22, 0.16);
   font-family: 'Noto Sans KR', system-ui, sans-serif; line-height: 1.4; white-space: nowrap;
   -webkit-font-smoothing: antialiased;
   transition: opacity .16s ease, transform .16s ease;
 }
 .arc-tip.on { opacity: 1; transform: none; }
-.arc-tip-kicker { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #c9a25a; text-transform: uppercase; }
+.arc-tip-kicker { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #7a6e5f; text-transform: uppercase; font-family: 'Cinzel', serif; }
 .arc-tip-name {
   display: flex; align-items: center; gap: 7px; margin: 3px 0 7px; padding-bottom: 7px;
-  border-bottom: 1px solid rgba(201,162,90,.4);
-  font-family: 'Playfair Display', 'Noto Serif KR', serif; font-size: 15px; font-weight: 900; letter-spacing: .04em; color: #fffaf0;
+  border-bottom: 1px solid #e8e0d0;
+  font-family: 'Playfair Display', 'Noto Serif KR', serif; font-size: 15px; font-weight: 900; letter-spacing: .04em; color: #2c2416;
 }
 .arc-tip-name i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.arc-tip-count { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(255,250,240,.78); }
-.arc-tip-count b { font-family: 'Playfair Display', 'Noto Serif KR', serif; font-size: 30px; font-weight: 900; line-height: 1; color: #f0d58f; }
-.arc-tip-cta { margin-top: 8px; font-size: 11px; font-weight: 600; color: #e4c278; }
+.arc-tip-count { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 600; color: #4a3f30; }
+.arc-tip-count b { font-family: 'Playfair Display', 'Noto Serif KR', serif; font-size: 28px; font-weight: 900; line-height: 1; color: #2c2416; }
+.arc-tip-cta { margin-top: 8px; font-size: 11px; font-weight: 700; color: #4a7c6f; }
 @media (prefers-reduced-motion: reduce) { .arc-tip { transition: none; } }
+
+/* ── 2x2 통계 차트 그리드 & 통일된 카드 높이 ── */
+.stats-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .stats-grid-2x2 {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.stats-grid-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-equal-card {
+  flex: 1 1 auto;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 차트 타이틀 & 물음표 툴팁 래퍼 */
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.section-title-wrap .section-title {
+  margin-bottom: 0;
+}
+
+/* 물음표 (?) 정보 툴팁 배지 */
+.chart-info-tooltip {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(44, 36, 22, 0.08);
+  border: 1px solid rgba(122, 110, 95, 0.4);
+  color: #7a6e5f;
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.chart-info-tooltip:hover,
+.chart-info-tooltip:focus {
+  background: #2e4a5c;
+  color: #ffffff;
+  border-color: #2e4a5c;
+}
+
+.chart-tooltip-bubble {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -6px;
+  width: 220px;
+  padding: 8px 12px;
+  background: #fffaf0;
+  color: #2b221b;
+  border: 1px solid #d4a346;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(44, 36, 22, 0.18);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 100;
+  white-space: normal;
+}
+
+.chart-tooltip-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  right: 10px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent #d4a346 transparent;
+}
+
+.chart-info-tooltip:hover .chart-tooltip-bubble,
+.chart-info-tooltip:focus .chart-tooltip-bubble {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* ── 선버스트 + 레이더 높이 동기화 ── */
 .sunburst-card {
@@ -378,7 +484,7 @@
 }
 .sunburst-card canvas {
   width: 100% !important;
-  max-width: 480px;
+  max-width: 380px;
   height: auto !important;
   aspect-ratio: 1;
   flex: 1 1 auto;
@@ -389,7 +495,7 @@
 }
 .radar-card .chart-wrap {
   flex: 1 1 0;
-  min-height: 280px;
+  min-height: 260px;
 }
 .card-title {
   font-size: .72rem; font-weight: 700; color: var(--muted);

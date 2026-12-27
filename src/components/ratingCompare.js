@@ -9,38 +9,24 @@ import { escHtml } from '../utils.js';
 // ── 랭킹 연도 피커 빌드 & 렌더 ────────────────────────────────────────────────
 
 export function buildRankingYearFilter() {
-  const row = document.getElementById('ranking-year-filter');
-  if (!row) return;
-
-  // 사용 가능한 연도 목록 (완독 기준)
-  const years = [...new Set(
-    state.allBooks.filter(b => b.status === 'O').map(b => b.year)
-  )].filter(Boolean).sort();
-
-  // 현재 rankingYear 가 목록에 없으면 가장 최근 연도로 초기화
-  if (!years.includes(state.rankingYear)) state.rankingYear = years[years.length - 1] || state.rankingYear;
-
-  row.innerHTML =
-    `<span class="flabel">Ranking Year</span>` +
-    years.map(y =>
-      `<button class="ybtn${y === state.rankingYear ? ' active' : ''}"
-               onclick="setRankingYear('${y}')">${y}</button>`
-    ).join('');
-
   renderRankingSections();
 }
 
 export function setRankingYear(y) {
-  state.rankingYear = y;
-  document.querySelectorAll('#ranking-year-filter .ybtn')
-    .forEach(b => b.classList.toggle('active', b.textContent === y));
+  state.activeYear = y;
   renderRankingSections();
 }
 
-function renderRankingSections() {
-  const books = getCompleted(state.rankingYear);
-  document.getElementById('best-worst-title').textContent  = `${state.rankingYear} My Best and Worst Books`;
-  document.getElementById('best-books-title').textContent  = `${state.rankingYear} Hanbin's Books Ranking`;
+export function renderRankingSections() {
+  const yearLabel = state.activeYear === 'all' ? 'All-Time' : state.activeYear;
+  const books = getCompleted(state.activeYear);
+
+  const elBestWorst = document.getElementById('best-worst-title');
+  const elTopBooks = document.getElementById('best-books-title');
+
+  if (elBestWorst) elBestWorst.textContent = `${yearLabel} My Best and Worst Books`;
+  if (elTopBooks) elTopBooks.textContent = `${yearLabel} Hanbin's Books Ranking`;
+
   renderRatingCompare(books);
   renderTopBooks(books);
 }

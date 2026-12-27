@@ -1,3 +1,104 @@
+/* ── 상단 고정 네비게이션 & 탭 전환 (Sticky Navigation & Tab Bar) ────────── */
+.dash-sticky-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.dash-sticky-nav-bar .year-filter {
+  margin-bottom: 0;
+}
+
+/* 탭 네비게이션 바 */
+.dash-tab-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(44, 36, 22, 0.04);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(221, 213, 192, 0.8);
+}
+
+.dash-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border: none;
+  background: transparent;
+  color: #7a6e5f;
+  font-family: 'Cinzel', 'Noto Serif KR', serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border-radius: 6px;
+  position: relative;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.dash-tab-btn:hover {
+  color: #2c2416;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.dash-tab-btn.active {
+  color: #2e4a5c;
+  background: #ffffff;
+  font-weight: 800;
+  box-shadow:
+    0 2px 8px rgba(44, 36, 22, 0.08),
+    0 0 0 1px rgba(212, 163, 70, 0.35);
+}
+
+.dash-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 18%;
+  right: 18%;
+  height: 2.5px;
+  background: #d4a346;
+  border-radius: 2px 2px 0 0;
+}
+
+.dash-tab-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.dash-tab-btn.active svg {
+  stroke: #2e4a5c;
+  transform: scale(1.08);
+}
+
+/* 탭 패널 컨테이너 및 페이드인 전환 */
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+  animation: tabFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ── KPI (High-End Luxury Editorial Fixed Cards) ── */
 .kpi-row {
   display: grid;

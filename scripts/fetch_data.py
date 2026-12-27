@@ -58,18 +58,19 @@ def parse_rows(rows: list) -> list:
     headers = [str(h).strip() for h in rows[0]]
 
     idx = {
-        "status":   find_idx(headers, "완독여부"),
-        "date":     find_idx(headers, "완독 날짜", "완독날짜"),
-        "title":    find_idx(headers, "제목"),
-        "author":   find_idx(headers, "저자"),
-        "major":    find_idx(headers, "주류"),
-        "subMajor": find_idx(headers, "강목"),
-        "minor":    find_idx(headers, "요목"),
-        "medium":   find_idx(headers, "매체"),
-        "rating":   find_idx(headers, "평점"),
-        "memo":     find_idx(headers, "메모"),
-        "duration": find_idx(headers, "완독 기간", "완독기간"),
-        "decimal":  find_idx(headers, "십진분류법"),
+        "status":      find_idx(headers, "완독여부"),
+        "date":        find_idx(headers, "완독 날짜", "완독날짜"),
+        "title":       find_idx(headers, "제목"),
+        "author":      find_idx(headers, "저자"),
+        "major":       find_idx(headers, "주류"),
+        "subMajor":    find_idx(headers, "강목"),
+        "minor":       find_idx(headers, "요목"),
+        "medium":      find_idx(headers, "매체"),
+        "rating":      find_idx(headers, "평점"),
+        "memo":        find_idx(headers, "메모"),
+        "duration":    find_idx(headers, "완독 기간", "완독기간"),
+        "decimal":     find_idx(headers, "십진분류법"),
+        "nationality": find_idx(headers, "작가 국적(활동국)", "작가국적(활동국)", "국적(활동국)", "작가 국적", "작가국적", "국적", "활동국"),
     }
 
     books = []
@@ -99,10 +100,11 @@ def parse_rows(rows: list) -> list:
             "subMajor": g(idx["subMajor"]),
             "minor":    g(idx["minor"]),
             "medium":   g(idx["medium"]),
-            "rating":   rating,
-            "memo":     g(idx["memo"]),
-            "duration": g(idx["duration"]),
-            "decimal":  g(idx["decimal"]),
+            "rating":      rating,
+            "memo":        g(idx["memo"]),
+            "duration":    g(idx["duration"]),
+            "decimal":     g(idx["decimal"]),
+            "nationality": g(idx["nationality"]),
         })
 
     return books

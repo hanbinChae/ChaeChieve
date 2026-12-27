@@ -45,23 +45,23 @@ function closeMemo() {
 }
 
 // 모달 이벤트 바인딩
-document.addEventListener('DOMContentLoaded', () => {
+function initModalListeners() {
   const libClose = document.getElementById('lib-close-btn');
   const libModal = document.getElementById('library-slip-modal');
-  if (libClose) libClose.addEventListener('click', closeLibraryCard);
+  if (libClose) libClose.onclick = closeLibraryCard;
   if (libModal) {
-    libModal.addEventListener('click', e => {
+    libModal.onclick = e => {
       if (e.target === libModal) closeLibraryCard();
-    });
+    };
   }
 
   const memoClose = document.getElementById('memo-close-btn');
   const memoModal = document.getElementById('memo-modal');
-  if (memoClose) memoClose.addEventListener('click', closeMemo);
+  if (memoClose) memoClose.onclick = closeMemo;
   if (memoModal) {
-    memoModal.addEventListener('click', e => {
+    memoModal.onclick = e => {
       if (e.target === memoModal) closeMemo();
-    });
+    };
   }
 
   document.addEventListener('keydown', e => {
@@ -70,5 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
       closeMemo();
     }
   });
-
-});
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initModalListeners);
+} else {
+  initModalListeners();
+}

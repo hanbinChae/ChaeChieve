@@ -58,7 +58,7 @@ jobs:
       - name: Prepare site directory
         run: |
           mkdir -p _site
-          cp -r index.html favicon.svg src data.json _site/
+          cp -r index.html favicon.png src data.json _site/
           ls -la _site
 
       - name: Upload Pages Artifact

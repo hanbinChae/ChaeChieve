@@ -1,0 +1,816 @@
+/* ── Luxury Cartography: Indigo Navy & Old Gold (옵션 B) ────────────────── */
+
+.world-map-section {
+  margin-top: 42px;
+}
+
+/* 정교한 아틀라스 액자 프레임 */
+.rdr-parchment-frame {
+  position: relative;
+  background: radial-gradient(circle at center, #f5eedc 0%, #ebe0c7 60%, #decfae 100%);
+  border: 1.5px solid #3b2f26;
+  border-radius: 2px;
+  padding: 20px;
+  box-shadow: 
+    0 16px 40px rgba(22, 18, 14, 0.48),
+    inset 0 0 0 3px #f5eedc,
+    inset 0 0 0 4.5px #5c4a3d,
+    inset 0 0 0 7.5px #f5eedc,
+    inset 0 0 0 8.5px rgba(92, 74, 61, 0.4),
+    inset 0 0 60px rgba(92, 74, 61, 0.22);
+  color: #3b2f26;
+  overflow: hidden;
+  font-family: 'Noto Serif KR', 'Cormorant Garamond', 'Playfair Display', serif;
+}
+
+/* 은은한 종이 그레인(Noise) 오버레이 */
+.rdr-parchment-frame::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 각진 클래식 메탈 코너 브래킷 */
+.rdr-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #3b2f26;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.rdr-corner::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #3b2f26;
+  border-radius: 1px;
+}
+
+.rdr-corner.tl { top: 10px; left: 10px; border-top: 2px solid #3b2f26; border-left: 2px solid #3b2f26; }
+.rdr-corner.tl::after { top: 2px; left: 2px; }
+.rdr-corner.tr { top: 10px; right: 10px; border-top: 2px solid #3b2f26; border-right: 2px solid #3b2f26; }
+.rdr-corner.tr::after { top: 2px; right: 2px; }
+.rdr-corner.bl { bottom: 10px; left: 10px; border-bottom: 2px solid #3b2f26; border-left: 2px solid #3b2f26; }
+.rdr-corner.bl::after { bottom: 2px; left: 2px; }
+.rdr-corner.br { bottom: 10px; right: 10px; border-bottom: 2px solid #3b2f26; border-right: 2px solid #3b2f26; }
+.rdr-corner.br::after { bottom: 2px; right: 2px; }
+
+/* 상단 리본 타이틀 */
+.rdr-header-banner {
+  text-align: center;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 5;
+}
+
+.rdr-title-ribbon {
+  display: inline-block;
+  padding: 5px 32px 7px;
+  border-bottom: 1.5px solid #3b2f26;
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.rdr-title-ribbon::before,
+.rdr-title-ribbon::after {
+  content: '❧';
+  color: #7a6b58;
+  font-size: 1.1rem;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.rdr-title-ribbon::before { left: 6px; }
+.rdr-title-ribbon::after { right: 6px; }
+
+.rdr-banner-sub {
+  display: block;
+  font-family: 'Cinzel', 'Cormorant Garamond', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: #7a6b58;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.rdr-banner-title {
+  font-family: 'Cinzel', 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #2b221b;
+  margin: 0;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+/* 상단 3개 통계 카드 */
+.rdr-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.rdr-stamp-badge {
+  display: flex;
+  align-items: center;
+  background: rgba(245, 238, 220, 0.92);
+  border: 1px solid #5c4a3d;
+  border-radius: 2px;
+  padding: 7px 22px;
+  box-shadow: 
+    0 2px 6px rgba(43, 34, 27, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rdr-stamp-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 
+    0 4px 10px rgba(43, 34, 27, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.rdr-stamp-badge .badge-content {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.rdr-stamp-badge .badge-label {
+  font-size: 0.65rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #7a6b58;
+  margin-bottom: 2px;
+}
+
+.rdr-stamp-badge .badge-val {
+  font-family: 'Cinzel', 'Playfair Display', 'Noto Serif KR', serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #2b221b;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.rdr-stamp-badge .badge-sub {
+  font-size: 0.66rem;
+  color: #7a6b58;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+  font-style: italic;
+  font-family: 'Cormorant Garamond', 'Noto Serif KR', serif;
+}
+
+/* ── 지도 캔버스 래퍼 (빈티지 눈금 테두리 액자) ─────────────────────────── */
+.rdr-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.05 / 1;
+  min-height: 440px;
+  max-height: 660px;
+  border: 2px solid #5c4a3d;
+  outline: 1px solid #a8967b;
+  outline-offset: -5px;
+  background: #f2eade;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 
+    inset 0 0 0 6px #f2eade,
+    inset 0 0 0 8px #5c4a3d,
+    inset 0 0 40px rgba(92, 74, 61, 0.18);
+  z-index: 2;
+}
+
+#world-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* SVG 지도 요소 스타일 */
+.map-sphere {
+  fill: #f2eade;
+  stroke: #5c4a3d;
+  stroke-width: 1.2px;
+}
+
+/* 위도/경도 격자선 */
+.map-graticule {
+  fill: none;
+  stroke: #c2b39c;
+  stroke-width: 0.5px;
+  opacity: 0.45;
+}
+
+/* 국경선 & 국가 패스 */
+.rdr-country-path {
+  stroke: #a8967b;
+  stroke-width: 0.6px;
+  transition: fill 0.3s ease, stroke 0.2s ease, filter 0.2s ease;
+}
+
+/* 미완독 국가 (모래색 양피지 톤) */
+.rdr-country-path.unexplored {
+  fill: #ded2bc;
+  stroke: #a8967b;
+  stroke-width: 0.6px;
+  opacity: 0.88;
+}
+
+.rdr-country-path.unexplored:hover {
+  stroke: #5c4a3d;
+  stroke-width: 0.9px;
+  opacity: 1;
+}
+
+/* 완독 국가 (인디고 네이비 & 올드 골드) */
+.rdr-country-path.explored {
+  cursor: pointer;
+  stroke: #3b2f26;
+  stroke-width: 0.75px;
+  opacity: 0.96;
+}
+
+.rdr-country-path.explored:hover,
+.rdr-country-path.selected-country {
+  stroke: #1a1410 !important;
+  stroke-width: 2px !important;
+  filter: drop-shadow(0 0 6px rgba(43, 34, 27, 0.45));
+}
+
+/* ── 단일 활성 항해/철도 경로 (Single Active Route) 스타일 ─────────────────── */
+
+/* 해로: 크게 휘어지는 대양 항로 */
+.rdr-active-route-path {
+  fill: none;
+  stroke: #2b221b;
+  stroke-width: 1.8px;
+  stroke-dasharray: 4 4;
+  animation: rdrDashFlow 22s linear infinite;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(43, 34, 27, 0.35));
+}
+
+/* 육로: 대륙 횡단 철도 레일 (이중 침목 + 레일선) */
+.rdr-railway-track-bg {
+  fill: none;
+  stroke: #8c735a;
+  stroke-width: 2.4px;
+  stroke-dasharray: 2 3;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.rdr-railway-route-path {
+  fill: none;
+  stroke: #2b221b;
+  stroke-width: 1.4px;
+  stroke-dasharray: 5 2.5;
+  animation: rdrDashFlow 18s linear infinite;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(43, 34, 27, 0.3));
+}
+
+@keyframes rdrDashFlow {
+  to { stroke-dashoffset: -1000; }
+}
+
+/* 출발지 마커 (닻 / 인장 / 기차역 인장) */
+.rdr-anchor-pin {
+  fill: #3b2f26;
+  stroke: #f5eedc;
+  stroke-width: 0.8px;
+  filter: drop-shadow(0 1px 3px rgba(43, 34, 27, 0.4));
+}
+
+/* 도착지 올드 골드 링(Ripple) 펄스 애니메이션 */
+.rdr-ripple-ring {
+  fill: none;
+  stroke: #d4a346;
+  stroke-width: 1.5px;
+  opacity: 0.85;
+  transform-origin: center;
+  animation: rdrGoldPulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.rdr-ripple-ring.delay {
+  animation-delay: 1.2s;
+}
+
+.rdr-dest-dot {
+  fill: #d4a346;
+  stroke: #3b2f26;
+  stroke-width: 1px;
+}
+
+@keyframes rdrGoldPulse {
+  0% {
+    r: 3px;
+    opacity: 0.9;
+    stroke-width: 1.8px;
+  }
+  100% {
+    r: 18px;
+    opacity: 0;
+    stroke-width: 0.4px;
+  }
+}
+
+/* 이동 차량/선박 컨테이너 (기차 & 퀸즈호 증기선) */
+.rdr-travel-vehicle {
+  cursor: pointer;
+  filter: drop-shadow(0 2px 5px rgba(22, 18, 14, 0.45));
+  transition: transform 0.2s ease;
+}
+
+.rdr-travel-vehicle:hover {
+  filter: drop-shadow(0 3px 8px rgba(22, 18, 14, 0.65));
+}
+
+/* 나침반 장미 (우측 상단) */
+.rdr-compass-rose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  pointer-events: none;
+  opacity: 0.82;
+  z-index: 4;
+}
+
+/* 앤틱 리본 배너 */
+.rdr-map-ribbon-label {
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(43, 34, 27, 0.25));
+}
+
+/* ── 좌측 하단 구석 앤틱 독서 항해표 (Voyage Manifest) 박스 ──────────────── */
+.rdr-voyage-manifest-corner {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  background: rgba(246, 240, 228, 0.94);
+  border: 1px solid #7a6b58;
+  border-radius: 2px;
+  padding: 7px 14px;
+  z-index: 10;
+  box-shadow:
+    0 2px 8px rgba(43, 34, 27, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  max-width: 320px;
+  pointer-events: auto;
+  font-family: 'Noto Serif KR', serif;
+}
+
+.rdr-manifest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed rgba(122, 107, 88, 0.5);
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+}
+
+.rdr-manifest-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #3b2f26;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rdr-manifest-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Cinzel', 'Noto Serif KR', serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #7a5a1f;
+  background: rgba(212, 163, 70, 0.2);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.rdr-manifest-mode-badge svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.rdr-manifest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rdr-manifest-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.rdr-manifest-tag {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #7a6b58;
+  min-width: 30px;
+  padding-top: 1px;
+}
+
+.rdr-manifest-content {
+  color: #2b221b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdr-manifest-country {
+  font-weight: 800;
+  color: #3b2f26;
+  margin-right: 4px;
+}
+
+.rdr-manifest-book {
+  font-weight: 700;
+  color: #2b221b;
+}
+
+.rdr-manifest-sub {
+  font-size: 0.62rem;
+  color: #7a6b58;
+  margin-left: 3px;
+  font-style: italic;
+  font-family: 'Cormorant Garamond', 'Noto Serif KR', serif;
+}
+
+@media (max-width: 680px) {
+  .rdr-voyage-manifest-corner {
+    display: none;
+  }
+}
+
+/* 우측 하단 구석 잉크 밀도 범례 박스 */
+.rdr-ink-legend-corner {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  background: rgba(246, 240, 228, 0.92);
+  border: 1px solid #7a6b58;
+  border-radius: 2px;
+  padding: 6px 14px;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(43, 34, 27, 0.15);
+}
+
+.rdr-ink-legend-corner .legend-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #3b2f26;
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.rdr-legend-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdr-legend-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  color: #5c4a3d;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rdr-legend-gradient {
+  width: 88px;
+  height: 7px;
+  border-radius: 1px;
+  background: linear-gradient(to right, #3b5b6e, #2e4a5c, #d4a346, #c89b3c);
+  border: 1px solid #5c4a3d;
+}
+
+/* ── 하단 가로형 독서 탐험 일지 (Expedition Journal Shelf) ──────────────── */
+.rdr-journal-shelf {
+  margin-top: 14px;
+  background: rgba(246, 240, 228, 0.92);
+  border: 1px solid #5c4a3d;
+  border-radius: 2px;
+  padding: 12px 18px;
+  box-shadow: 
+    0 4px 14px rgba(43, 34, 27, 0.12),
+    inset 0 0 0 2px #f5eedc,
+    inset 0 0 0 3px rgba(92, 74, 61, 0.25);
+  transition: all 0.25s ease;
+  z-index: 2;
+  position: relative;
+}
+
+.journal-shelf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px dashed #8c735a;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.journal-shelf-tag {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: #7a6b58;
+  font-weight: 800;
+}
+
+.journal-shelf-title {
+  font-family: 'Cinzel', 'Playfair Display', 'Noto Serif KR', serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #2b221b;
+  margin: 1px 0 0;
+  letter-spacing: 0.04em;
+}
+
+/* 각진 잉크 반전 버튼 */
+.journal-shelf-reset-btn {
+  background: #3b2f26;
+  color: #f5eedc;
+  border: 1px solid #2b221b;
+  border-radius: 2px;
+  padding: 3px 12px;
+  font-size: 0.7rem;
+  font-family: 'Cinzel', 'Noto Serif KR', serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.journal-shelf-reset-btn:hover {
+  background: #f5eedc;
+  color: #3b2f26;
+  border-color: #3b2f26;
+  box-shadow: 0 2px 6px rgba(43, 34, 27, 0.2);
+}
+
+/* 기본 요약 상태 (가로 1~2줄 + 활성 항해 1줄) */
+.journal-shelf-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.journal-shelf-voyage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(212, 163, 70, 0.12);
+  border: 1px dashed #a88338;
+  padding: 5px 12px;
+  border-radius: 2px;
+}
+
+.journal-shelf-voyage-row .vtag {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #7a5a1f;
+  background: rgba(212, 163, 70, 0.25);
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+.journal-shelf-voyage-row .vtext {
+  font-size: 0.78rem;
+  color: #2b221b;
+  font-weight: 600;
+}
+
+.journal-shelf-voyage-row .vtext strong {
+  color: #3b2f26;
+}
+
+.journal-shelf-kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.journal-shelf-kpi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journal-shelf-kpi .jlabel {
+  font-family: 'Cinzel', serif;
+  color: #7a6b58;
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+
+.journal-shelf-kpi .jval {
+  color: #2b221b;
+  font-weight: 800;
+  font-family: 'Noto Serif KR', serif;
+}
+
+.journal-shelf-hint {
+  font-size: 0.72rem;
+  color: #8c735a;
+  font-style: italic;
+  font-family: 'Cormorant Garamond', 'Noto Serif KR', serif;
+  margin-left: auto;
+}
+
+/* 국가 선택 시 펼쳐지는 상세 일지 뷰 */
+.journal-shelf-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.journal-shelf-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 0.8rem;
+}
+
+.journal-shelf-detail-meta strong {
+  font-family: 'Cinzel', 'Noto Serif KR', serif;
+  color: #7a6b58;
+  letter-spacing: 0.04em;
+}
+
+.journal-shelf-detail-meta span {
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-shelf-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* 책 카드 */
+.journal-shelf-book-card {
+  background: #f7f2e7;
+  border: 1px solid #d6c7af;
+  border-radius: 2px;
+  padding: 6px 10px;
+  cursor: pointer;
+  box-shadow: none;
+  transition: all 0.18s ease;
+}
+
+.journal-shelf-book-card:hover {
+  background: #fcf9f2;
+  border-color: #3b2f26;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(43, 34, 27, 0.12);
+}
+
+.journal-shelf-book-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2b221b;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.journal-shelf-book-sub {
+  font-size: 0.7rem;
+  color: #7a6b58;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 양피지 쪽지 툴팁 */
+.map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #f7f1e3;
+  border: 1.5px solid #3b2f26;
+  border-radius: 2px;
+  padding: 8px 12px;
+  box-shadow: 0 6px 18px rgba(43, 34, 27, 0.45);
+  color: #3b2f26;
+  font-size: 0.8rem;
+  z-index: 100;
+  opacity: 0;
+  transform: translate(-50%, -120%) scale(0.95);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  min-width: 160px;
+  max-width: 240px;
+  font-family: 'Noto Serif KR', serif;
+}
+
+.map-tooltip.visible {
+  opacity: 1;
+  transform: translate(-50%, -120%) scale(1);
+}
+
+.map-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px dotted #8c735a;
+}
+
+.map-tooltip-name {
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: #2b221b;
+  letter-spacing: 0.02em;
+}
+
+.map-tooltip-count {
+  font-size: 0.7rem;
+  background: #3b2f26;
+  color: #f5eedc;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-tooltip-recent {
+  font-size: 0.72rem;
+  color: #5c4a3d;
+  line-height: 1.35;
+}
+
+/* 하단 HUD 프롬프트 바 */
+.rdr-hud-bar {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 12px;
+  font-size: 0.68rem;
+  color: #7a6b58;
+  font-family: 'Cinzel', 'Noto Sans KR', sans-serif;
+  letter-spacing: 0.08em;
+  position: relative;
+  z-index: 2;
+}
+
+.rdr-hud-bar kbd {
+  background: #3b2f26;
+  color: #f5eedc;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 860px) {
+  .rdr-parchment-frame { padding: 12px; }
+  .rdr-canvas-wrap { aspect-ratio: 1.45 / 1; min-height: 380px; }
+  .journal-shelf-kpi-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .journal-shelf-hint { margin-left: 0; }
+  .journal-shelf-books-grid { grid-template-columns: 1fr; }
+}

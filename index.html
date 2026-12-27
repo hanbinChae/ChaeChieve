@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>채카이브 독서 대시보드</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" href="./favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Playfair+Display:wght@700;900&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./src/styles/global.css">
   <link rel="stylesheet" href="./src/styles/components.css">
   <link rel="stylesheet" href="./src/styles/charts.css">
@@ -16,6 +18,7 @@
   <link rel="stylesheet" href="./src/styles/bookshelf.css">
   <link rel="stylesheet" href="./src/styles/modal.css">
   <link rel="stylesheet" href="./src/styles/onThisDay.css">
+  <link rel="stylesheet" href="./src/styles/worldMap.css">
 </head>
 <body>
 
@@ -68,8 +71,45 @@
 
 <div id="loading-overlay">
   <div class="spinner"></div>
-  <p>채카이브 데이터를 불러오는 중…</p>
+  <p id="loading-msg">채카이브 데이터를 불러오는 중…</p>
 </div>
+<script>
+  // 로딩 오버레이 안전 해제 폴백 (스크립트 오류 또는 지연 시 최대 2.5초 후 자동 해제)
+  if (window.location.protocol === 'file:') {
+    const msg = document.getElementById('loading-msg');
+    if (msg) msg.innerHTML = '⚠️ 로컬 파일(file://) 모드입니다.<br><span style="font-size:0.8rem;color:#a8967b;">터미널에서 <b>python -m http.server 8000</b> 실행 후 <b>http://localhost:8000</b> 으로 접속해주세요.</span>';
+    setTimeout(() => { const ov = document.getElementById('loading-overlay'); if (ov) ov.style.display = 'none'; }, 3000);
+  } else {
+    setTimeout(() => {
+      const ov = document.getElementById('loading-overlay');
+      if (ov && ov.style.display !== 'none') {
+        ov.style.transition = 'opacity 0.4s ease';
+        ov.style.opacity = '0';
+        setTimeout(() => { ov.style.display = 'none'; }, 400);
+      }
+    }, 2500);
+  }
+
+  // 전역 에러 캐처
+  window.addEventListener('error', function(e) {
+    console.error('Global Error Caught:', e.error || e.message);
+    const badge = document.getElementById('status-badge');
+    const text = document.getElementById('status-text');
+    if (badge && text && (!text.textContent || text.textContent.includes('로딩 중'))) {
+      badge.className = 'error';
+      text.innerHTML = '스크립트 오류: ' + (e.message || '알 수 없는 오류');
+    }
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    console.error('Unhandled Rejection:', e.reason);
+    const badge = document.getElementById('status-badge');
+    const text = document.getElementById('status-text');
+    if (badge && text && (!text.textContent || text.textContent.includes('로딩 중'))) {
+      badge.className = 'error';
+      text.innerHTML = '비동기 오류: ' + (e.reason ? (e.reason.message || e.reason) : '알 수 없는 오류');
+    }
+  });
+</script>
 
 <!-- 헤더 -->
 <div class="dash-header" id="dash-header">
@@ -85,11 +125,39 @@
 
 <div class="dash-body">
 
-  <!-- 연도 필터 -->
-  <div class="year-filter">
-    <span class="flabel">Year</span>
-    <button class="ybtn active" data-year="all">All</button>
+  <!-- 상단 공통 바: 글로벌 연도 필터 & 4개 탭 네비게이션 -->
+  <div class="dash-sticky-nav-bar">
+    <!-- 연도 필터 -->
+    <div class="year-filter">
+      <span class="flabel">Year</span>
+      <button class="ybtn active" data-year="all">All</button>
+    </div>
+
+    <!-- 4개 탭 네비게이션 바 -->
+    <nav class="dash-tab-nav" role="tablist" aria-label="독서 대시보드 탭 메뉴">
+      <button class="dash-tab-btn active" id="tab-btn-library" data-tab="library" role="tab" aria-selected="true" aria-controls="tab-pane-library">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        서재
+      </button>
+      <button class="dash-tab-btn" id="tab-btn-atlas" data-tab="atlas" role="tab" aria-selected="false" aria-controls="tab-pane-atlas">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        아틀라스
+      </button>
+      <button class="dash-tab-btn" id="tab-btn-stats" data-tab="stats" role="tab" aria-selected="false" aria-controls="tab-pane-stats">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        통계
+      </button>
+      <button class="dash-tab-btn" id="tab-btn-ranking" data-tab="ranking" role="tab" aria-selected="false" aria-controls="tab-pane-ranking">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        랭킹
+      </button>
+    </nav>
   </div>
+
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <!-- 1. [서재] 탭 패널 (기본 활성)                                            -->
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane active" id="tab-pane-library" role="tabpanel" aria-labelledby="tab-btn-library">
 
   <!-- KPI (Editorial Botanical & Line-Art Cards) -->
   <div class="kpi-row">
@@ -282,112 +350,273 @@
     <div id="onthisday-root"></div>
   </div>
 
-  <!-- Reading Timeline -->
-  <div class="section">
-    <div class="timeline-header-row">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div class="section-title" style="margin-bottom:0;">Reading Timeline</div>
-        <div class="tl-mode-toggle" id="tl-mode-toggle">
-          <button class="tl-toggle-btn active" data-mode="genre">장르별</button>
-          <button class="tl-toggle-btn" data-mode="medium">매체별</button>
+  </div><!-- end #tab-pane-library -->
+
+
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <!-- 2. [아틀라스] 탭 패널 (World Literary Atlas 단독 100% 폭 배치)            -->
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane" id="tab-pane-atlas" role="tabpanel" aria-labelledby="tab-btn-atlas">
+    <div class="section world-map-section" style="margin-top:0;">
+      <div class="map-card rdr-parchment-frame" id="world-map-container">
+        <!-- 빈티지 메탈 코너 브래킷 장식 -->
+        <div class="rdr-corner tl"></div>
+        <div class="rdr-corner tr"></div>
+        <div class="rdr-corner bl"></div>
+        <div class="rdr-corner br"></div>
+
+        <!-- 상단 리본 타이틀 및 배지 헤더 -->
+        <div class="rdr-header-banner">
+          <div class="rdr-title-ribbon">
+            <span class="rdr-banner-sub">A CARTOGRAPHIC CHRONICLE OF THE READER'S JOURNEY</span>
+            <h2 class="rdr-banner-title">WORLD LITERARY ATLAS</h2>
+          </div>
+
+          <div class="rdr-badges-row">
+            <!-- 1. 탐험 개국 -->
+            <div class="rdr-stamp-badge">
+              <div class="badge-content">
+                <span class="badge-label">EXPLORED</span>
+                <span class="badge-val" id="map-metric-explored">—</span>
+                <span class="badge-sub" id="map-sub-explored">독서 탐험 국가</span>
+              </div>
+            </div>
+            <!-- 2. 최다 완독국 -->
+            <div class="rdr-stamp-badge">
+              <div class="badge-content">
+                <span class="badge-label">TOP REALM</span>
+                <span class="badge-val" id="map-metric-top">—</span>
+                <span class="badge-sub" id="map-sub-top">최다 완독 지역</span>
+              </div>
+            </div>
+            <!-- 3. 전 세계 국가 중 읽은 국가 비율 (세계 탐험율) -->
+            <div class="rdr-stamp-badge" title="전 세계 195개국 중 완독 도서가 있는 국가 비율">
+              <div class="badge-content">
+                <span class="badge-label">WORLD REACH</span>
+                <span class="badge-val" id="map-metric-foreign">—</span>
+                <span class="badge-sub" id="map-sub-foreign">18 / 195 Nations</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 지도 캔버스 영역 (가로폭 100% 가득 채움) -->
+        <div class="map-canvas-container rdr-canvas-wrap">
+          <svg id="world-map-svg" role="img" aria-label="RDR2 양피지 탐험 지도"></svg>
+
+          <!-- 나침반 장미 (Compass Rose) -->
+          <div class="rdr-compass-rose" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="70" height="70">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="#5c4a3d" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.4"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#3b2f26" stroke-width="0.6" opacity="0.6"/>
+              <path d="M50 8 L54 44 L50 50 L46 44 Z" fill="#3b2f26"/>
+              <path d="M50 8 L46 44 L50 50 Z" fill="#8c735a"/>
+              <path d="M50 92 L54 56 L50 50 L46 56 Z" fill="#3b2f26"/>
+              <path d="M50 92 L46 56 L50 50 Z" fill="#8c735a"/>
+              <path d="M92 50 L56 54 L50 50 L56 46 Z" fill="#3b2f26"/>
+              <path d="M92 50 L56 46 L50 50 Z" fill="#8c735a"/>
+              <path d="M8 50 L44 54 L50 50 L44 46 Z" fill="#3b2f26"/>
+              <path d="M8 50 L44 46 L50 50 Z" fill="#8c735a"/>
+              <text x="50" y="6" text-anchor="middle" font-family="'Playfair Display', serif" font-size="8" font-weight="bold" fill="#3b2f26">N</text>
+              <text x="50" y="99" text-anchor="middle" font-family="'Playfair Display', serif" font-size="7" fill="#5c4a3d">S</text>
+              <text x="98" y="52" text-anchor="middle" font-family="'Playfair Display', serif" font-size="7" fill="#5c4a3d">E</text>
+              <text x="3" y="52" text-anchor="middle" font-family="'Playfair Display', serif" font-size="7" fill="#5c4a3d">W</text>
+            </svg>
+          </div>
+
+          <!-- 좌측 하단 구석: 앤틱 독서 항해표 (Voyage Manifest / Route Card) -->
+          <div class="rdr-voyage-manifest-corner" id="rdr-voyage-manifest" aria-label="현재 활성 독서 항로 정보">
+            <!-- JS로 동적 렌더링 -->
+          </div>
+
+          <!-- 우측 하단 구석: 잉크 밀도 범례만 깔끔하게 유지 -->
+          <div class="rdr-ink-legend-corner">
+            <span class="legend-title">INK DENSITY / 독서량</span>
+            <div class="rdr-legend-bar-wrap">
+              <span class="rdr-legend-label">LESS</span>
+              <div class="rdr-legend-gradient"></div>
+              <span class="rdr-legend-label">MORE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 지도 바깥 하단: 가로형 독서 탐험 일지 (Expedition Journal) 패널 -->
+        <div class="rdr-journal-shelf" id="rdr-journal-panel">
+          <div class="journal-shelf-header">
+            <div class="journal-shelf-title-box">
+              <span class="journal-shelf-tag">EXPEDITION JOURNAL</span>
+              <h3 class="journal-shelf-title" id="journal-heading">독서 탐험 일지</h3>
+            </div>
+            <button class="journal-shelf-reset-btn" id="journal-close-btn" style="display:none;" aria-label="전체보기로 초기화">전체 요약 보기 ↺</button>
+          </div>
+          <div class="journal-shelf-body" id="journal-content">
+            <div class="journal-shelf-summary">
+              <div class="journal-shelf-kpi">
+                <span class="jlabel">LATEST DISCOVERY</span>
+                <span class="jval" id="journal-latest-discovery">—</span>
+              </div>
+              <div class="journal-shelf-kpi">
+                <span class="jlabel">TOTAL LOGGED</span>
+                <span class="jval" id="journal-total-logged">—</span>
+              </div>
+              <span class="journal-shelf-hint">지도의 완독 국가를 클릭하면 해당 국가의 상세 완독 도서 일지가 펼쳐집니다.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 HUD 프롬프트 바 -->
+        <div class="rdr-hud-bar">
+          <span class="hud-item"><kbd>CLICK</kbd> 국가 일지 확인</span>
+          <span class="hud-item"><kbd>HOVER</kbd> 양피지 쪽지 툴팁</span>
         </div>
       </div>
-      <div class="timeline-legend" id="timeline-legend" aria-label="타임라인 범례">
-        <span class="tl-leg-item"><span class="tl-leg-dot teal"></span>전자책 <span class="tl-leg-arr">▴ 상단</span></span>
-        <span class="tl-leg-item"><span class="tl-leg-dot orange"></span>종이책 <span class="tl-leg-arr">▾ 하단</span></span>
-      </div>
     </div>
-    <div class="card">
-      <div class="timeline-wrap">
-        <svg id="timeline-svg" height="80"
-             role="img"
-             aria-label="연도별 월간 독서 타임라인 — 전자책/종이책 완독 날짜 분포"></svg>
-      </div>
-    </div>
-  </div>
+  </div><!-- end #tab-pane-atlas -->
 
-  <!-- 매체 → 주류 아크 + 레이더 차트 -->
-  <div class="section two-col">
-    <div>
-      <div class="section-title">How Books Consumed</div>
-      <div class="card sunburst-card">
-        <canvas id="arc-canvas" width="600" height="600" style="cursor:pointer;"
-                role="img"
-                aria-label="매체별 · 주류별 독서 비율 선버스트 차트 — 조각 클릭 시 세부 장르 확대"></canvas>
-        <div id="arc-hint" style="font-size:.8rem;color:var(--muted);margin-top:12px;letter-spacing:.03em;">주류 조각을 클릭하면 강목으로 확대됩니다</div>
-      </div>
-    </div>
-    <div>
-      <div class="section-title">Reading Spectrum</div>
-      <div class="card radar-card">
-        <div class="chart-wrap"><canvas id="chart-genre-radar"
-             role="img"
-             aria-label="장르별 독서량 및 평균 평점 레이더 차트"></canvas></div>
-      </div>
-    </div>
-  </div>
 
-  <!-- 평점 도넛 + 연도별 막대 -->
-  <div class="section two-col">
-    <div>
-      <div class="section-title">Star Distribution</div>
-      <div class="card">
-        <div class="chart-wrap h240"><canvas id="chart-rating"
-             role="img"
-             aria-label="별점 분포 폴라 에어리어 차트 — 1점부터 5점까지 평점별 권수"></canvas></div>
-      </div>
-    </div>
-    <div>
-      <div class="section-title">Books per Year</div>
-      <div class="card">
-        <div class="chart-wrap h240"><canvas id="chart-year"
-             role="img"
-             aria-label="연도별 완독 권수 에어리어 차트"></canvas></div>
-      </div>
-    </div>
-  </div>
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <!-- 3. [통계] 탭 패널 (Reading Timeline + 2x2 통계 차트 그리드)               -->
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane" id="tab-pane-stats" role="tabpanel" aria-labelledby="tab-btn-stats">
 
-  <!-- My Best & Worst + Top 10 -->
-  <div class="section">
-    <!-- 연도 피커 -->
-    <div class="ranking-year-filter" id="ranking-year-filter"></div>
-  </div>
-  <div class="section two-col">
-    <div>
-      <div class="section-title" id="best-worst-title"></div>
-      <div class="card">
-        <ul class="diverging-list" id="rating-compare"></ul>
-        <div id="inspector-panel">
-          <div class="insp-layer insp-hint-layer">
-            <span class="insp-hint">차트의 막대를 호버하여 상세 정보를 확인하세요</span>
+    <!-- Reading Timeline (상단 100% 폭) -->
+    <div class="section">
+      <div class="timeline-header-row">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div class="section-title" style="margin-bottom:0;">Reading Timeline</div>
+          <div class="tl-mode-toggle" id="tl-mode-toggle">
+            <button class="tl-toggle-btn active" data-mode="genre">장르별</button>
+            <button class="tl-toggle-btn" data-mode="medium">매체별</button>
           </div>
-          <div class="insp-layer insp-detail">
-            <div class="insp-detail-inner">
-              <div class="insp-book-title" id="insp-title"></div>
-              <div class="insp-author" id="insp-author"></div>
-              <div class="insp-date"   id="insp-date"></div>
-              <div class="insp-scores">
-                <span class="insp-avg"   id="insp-avg"></span>
-                <span class="insp-arrow">→</span>
-                <span class="insp-mine"  id="insp-mine"></span>
-                <span class="insp-diff"  id="insp-diff"></span>
+        </div>
+        <div class="timeline-legend" id="timeline-legend" aria-label="타임라인 범례">
+          <span class="tl-leg-item"><span class="tl-leg-dot teal"></span>전자책 <span class="tl-leg-arr">▴ 상단</span></span>
+          <span class="tl-leg-item"><span class="tl-leg-dot orange"></span>종이책 <span class="tl-leg-arr">▾ 하단</span></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="timeline-wrap">
+          <svg id="timeline-svg" height="80"
+               role="img"
+               aria-label="연도별 월간 독서 타임라인 — 전자책/종이책 완독 날짜 분포"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 2x2 차트 그리드 (카드 높이 통일 및 ? 툴팁 안내) -->
+    <div class="stats-grid-2x2">
+      <!-- 1. How Books Consumed (선버스트) -->
+      <div class="stats-grid-item">
+        <div class="section-title-wrap">
+          <div class="section-title">How Books Consumed</div>
+          <div class="chart-info-tooltip" tabindex="0" role="button" aria-label="차트 안내">
+            ?
+            <span class="chart-tooltip-bubble">매체별 · 주류별 독서 비율입니다. 조각을 클릭하면 세부 강목으로 드릴다운 확대됩니다.</span>
+          </div>
+        </div>
+        <div class="card sunburst-card stats-equal-card">
+          <canvas id="arc-canvas" width="600" height="600" style="cursor:pointer;"
+                  role="img"
+                  aria-label="매체별 · 주류별 독서 비율 선버스트 차트 — 조각 클릭 시 세부 장르 확대"></canvas>
+          <div id="arc-hint" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 2. Reading Spectrum (레이더) -->
+      <div class="stats-grid-item">
+        <div class="section-title-wrap">
+          <div class="section-title">Reading Spectrum</div>
+          <div class="chart-info-tooltip" tabindex="0" role="button" aria-label="차트 안내">
+            ?
+            <span class="chart-tooltip-bubble">장르별 완독 권수와 평균 평점의 균형을 한눈에 파악하는 레이더 차트입니다.</span>
+          </div>
+        </div>
+        <div class="card radar-card stats-equal-card">
+          <div class="chart-wrap"><canvas id="chart-genre-radar"
+               role="img"
+               aria-label="장르별 독서량 및 평균 평점 레이더 차트"></canvas></div>
+        </div>
+      </div>
+
+      <!-- 3. Star Distribution (평점) -->
+      <div class="stats-grid-item">
+        <div class="section-title-wrap">
+          <div class="section-title">Star Distribution</div>
+          <div class="chart-info-tooltip" tabindex="0" role="button" aria-label="차트 안내">
+            ?
+            <span class="chart-tooltip-bubble">1.0점부터 5.0점까지 평점별 완독 도서 분포입니다.</span>
+          </div>
+        </div>
+        <div class="card stats-equal-card">
+          <div class="chart-wrap h240"><canvas id="chart-rating"
+               role="img"
+               aria-label="별점 분포 폴라 에어리어 차트 — 1점부터 5점까지 평점별 권수"></canvas></div>
+        </div>
+      </div>
+
+      <!-- 4. Books per Year (연도별) -->
+      <div class="stats-grid-item">
+        <div class="section-title-wrap">
+          <div class="section-title">Books per Year</div>
+          <div class="chart-info-tooltip" tabindex="0" role="button" aria-label="차트 안내">
+            ?
+            <span class="chart-tooltip-bubble">연도별 총 완독 권수와 독서량 추이입니다.</span>
+          </div>
+        </div>
+        <div class="card stats-equal-card">
+          <div class="chart-wrap h240"><canvas id="chart-year"
+               role="img"
+               aria-label="연도별 완독 권수 에어리어 차트"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #tab-pane-stats -->
+
+
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <!-- 4. [랭킹] 탭 패널 (My Best & Worst + Hanbin's Books Ranking)              -->
+  <!-- ═════════════════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane" id="tab-pane-ranking" role="tabpanel" aria-labelledby="tab-btn-ranking">
+
+    <div class="section two-col" style="margin-top:0;">
+      <div>
+        <div class="section-title" id="best-worst-title">My Best and Worst Books</div>
+        <div class="card">
+          <ul class="diverging-list" id="rating-compare"></ul>
+          <div id="inspector-panel">
+            <div class="insp-layer insp-hint-layer">
+              <span class="insp-hint">차트의 막대를 호버하여 상세 정보를 확인하세요</span>
+            </div>
+            <div class="insp-layer insp-detail">
+              <div class="insp-detail-inner">
+                <div class="insp-book-title" id="insp-title"></div>
+                <div class="insp-author" id="insp-author"></div>
+                <div class="insp-date"   id="insp-date"></div>
+                <div class="insp-scores">
+                  <span class="insp-avg"   id="insp-avg"></span>
+                  <span class="insp-arrow">→</span>
+                  <span class="insp-mine"  id="insp-mine"></span>
+                  <span class="insp-diff"  id="insp-diff"></span>
+                </div>
+                <div class="insp-memo-preview" id="insp-memo-preview"></div>
               </div>
-              <div class="insp-memo-preview" id="insp-memo-preview"></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    <div>
-      <div class="section-title" id="best-books-title"></div>
-      <div class="card">
-        <ul class="top-list" id="top-books"></ul>
+      <div>
+        <div class="section-title" id="best-books-title">Hanbin's Books Ranking</div>
+        <div class="card">
+          <ul class="top-list" id="top-books"></ul>
+        </div>
       </div>
     </div>
-  </div>
+
+  </div><!-- end #tab-pane-ranking -->
 
 </div><!-- end dash-body -->
 
-<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/main.js?v=20261227"></script>
 </body>
 </html>

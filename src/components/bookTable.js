@@ -10,16 +10,20 @@ import { escHtml, parseBookDate, starsHtml } from '../utils.js';
 // ── 테이블 ────────────────────────────────────────────────────────────────────
 const majorBadgeMap = { '사회과학':'teal','철학':'gold','문학':'orange','총류':'muted','자연과학':'olive','기술과학':'olive','종교':'muted','역사':'gold' };
 
-document.addEventListener('DOMContentLoaded', () => {
-
+function initBookTableListeners() {
   // 서재/목록 뷰 토글 스위처 바인딩
   const btnShelf = document.getElementById('btn-view-shelf');
   const btnTable = document.getElementById('btn-view-table');
   if (btnShelf && btnTable) {
-    btnShelf.addEventListener('click', () => switchBookView('shelf'));
-    btnTable.addEventListener('click', () => switchBookView('table'));
+    btnShelf.onclick = () => switchBookView('shelf');
+    btnTable.onclick = () => switchBookView('table');
   }
-});
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBookTableListeners);
+} else {
+  initBookTableListeners();
+}
 
 function switchBookView(view) {
   state.currentBookView = view;
@@ -216,6 +220,6 @@ function renderPagination(totalPages) {
 export function populateFilters() {
   const ms = document.getElementById('filter-major');
   const es = document.getElementById('filter-medium');
-  if (ms.options.length<=1) [...new Set(state.allBooks.map(b=>b.major).filter(Boolean))].sort().forEach(m=>ms.add(new Option(m,m)));
-  if (es.options.length<=1) [...new Set(state.allBooks.map(b=>b.medium).filter(Boolean))].sort().forEach(m=>es.add(new Option(m,m)));
+  if (ms && ms.options.length<=1) [...new Set(state.allBooks.map(b=>b.major).filter(Boolean))].sort().forEach(m=>ms.add(new Option(m,m)));
+  if (es && es.options.length<=1) [...new Set(state.allBooks.map(b=>b.medium).filter(Boolean))].sort().forEach(m=>es.add(new Option(m,m)));
 }
